@@ -28,6 +28,7 @@ Config edits apply on the next run, no rebuild needed. Unknown keys, bad values 
 
 - macOS 14 or later and the Xcode Command Line Tools (Swift 6).
 - `gh` at `/opt/homebrew/bin/gh`, logged in (`gh auth login`). Each run reads the token with `gh auth token`; the app stores no credentials.
+- For the daily review: Claude Code at `~/.local/bin/claude`, logged in with your own Claude account (`claude`, then `/login`). Without it, triage still works and the menu shows the review error.
 
 ## Build and install
 
