@@ -29,6 +29,9 @@ enum SelfTest {
 
         check(try await action("mention", pr(state: "closed")) == "keep", "mention kept even when closed")
         check(try await action("subscribed", pr()) == "keep", "watched repo kept")
+        check(try await action("ci_activity", nil) == "keep", "CI run kept")
+        let forkCI = Thread(notif("ci_activity", repo: "\(cfg.me)/fork"), subject: { nil })
+        check(try await decide(cfg, forkCI)?.action == .done, "CI on own fork done")
         check(try await action("subscribed", pr(user: User(login: "noisy-bot[bot]", type: "Bot"))) == "done", "noisy bot PR done")
         check(try await action("subscribed", pr(user: User(login: "dependabot[bot]", type: "Bot"))) == "keep", "other bot PR kept")
         check(try await action("comment", pr(state: "closed")) == "keep", "merged thread I commented on kept")

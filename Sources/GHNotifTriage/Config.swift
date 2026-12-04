@@ -33,8 +33,9 @@ struct ConfigError: LocalizedError {
 }
 
 enum ConfigLoader {
-    static let path = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".config/gh-notif-triage/config.json5")
+    /// GH_NOTIF_TRIAGE_CONFIG overrides it, to try a config before installing it with --once.
+    static let path = ProcessInfo.processInfo.environment["GH_NOTIF_TRIAGE_CONFIG"].map { URL(fileURLWithPath: $0) }
+        ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/gh-notif-triage/config.json5")
 
     static let conditionKeys: Set<String> = [
         "reason", "type", "repo", "title", "state", "author", "authorBot", "draft", "requested", "teamsAny", "activity",

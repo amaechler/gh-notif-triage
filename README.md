@@ -50,7 +50,7 @@ The binary also runs without the menu bar:
 .build/release/GHNotifTriage --review --save        # same, saved to ~/Library/Application Support/gh-notif-triage/reviews
 ```
 
-`--all-since` is useful for trying a rule change against more than the current inbox. Append `&participating=true` to the timestamp to sample only threads you take part in.
+`--all-since` is useful for trying a rule change against more than the current inbox. Set `GH_NOTIF_TRIAGE_CONFIG=/path/to/config.json5` to run `--once` or `--self-test` against a config other than the installed one. Append `&participating=true` to the timestamp to sample only threads you take part in.
 
 ## Files
 

@@ -24,6 +24,8 @@
   extraBots: [],
   // Show by default; these rules only mark the noise done.
   rules: [
+    // CI on your own forks is demo and experiment runs; failing CI elsewhere stays under "direct asks".
+    { name: "fork CI", reason: ["ci_activity"], repo: ["your-github-login/*"], action: "done" },
     {
       name: "direct asks",
       reason: ["mention", "team_mention", "manual", "security_alert", "approval_requested", "ci_activity"],
