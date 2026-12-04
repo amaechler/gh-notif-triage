@@ -46,7 +46,7 @@ The binary also runs without the menu bar:
 .build/release/GHNotifTriage --once                 # dry run on the unread inbox
 .build/release/GHNotifTriage --once --apply         # one real run
 .build/release/GHNotifTriage --once --all-since 2026-12-01T00:00:00Z   # dry run over read and done threads too
-.build/release/GHNotifTriage --review               # last 24 h of decisions summarised by claude -p (read-only)
+.build/release/GHNotifTriage --review               # last 24 h of decisions summarized by claude -p (read-only)
 .build/release/GHNotifTriage --review --save        # same, saved to ~/Library/Application Support/gh-notif-triage/reviews
 ```
 
