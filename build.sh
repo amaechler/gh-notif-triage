@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 NAME="GH Notif Triage"
-APP="build/$NAME.app"
+APP=".build/$NAME.app"
 DEST="$HOME/Applications/$NAME.app"
 
 # config.json5 is personal and not tracked; start it from the template.
