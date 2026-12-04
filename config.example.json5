@@ -1,0 +1,57 @@
+// gh-notif-triage rules. Copy this file to config.json5 and replace the placeholder names.
+//
+// Rules run top to bottom; the first rule whose conditions all match decides.
+// A notification no rule matches is kept.
+//
+// Conditions (all optional, every one given must match):
+//   reason     list of GitHub notification reasons (mention, subscribed, review_requested, author, comment, ...)
+//   type       list of subject types (PullRequest, Issue, Release, Discussion, CheckSuite, ...)
+//   repo       list of owner/name globs, e.g. "apache/*"
+//   title      regex searched in the thread title
+//   state      "open" or "closed" (closed includes merged)
+//   author     list of logins: the PR/issue was opened by one of them
+//   authorBot  true/false: the PR/issue was opened by a bot
+//   draft      true/false: the PR is a draft
+//   requested  "me": you are personally a requested reviewer
+//   teamsAny   list of team slugs, matches if any is a requested reviewer team
+//   activity   "botsOrMe": every comment/review since you last read the thread came from a bot or you
+//   participated  true/false: you commented on or reviewed the thread at any time
+//
+// action: "keep" or "done". Unknown keys are rejected.
+{
+  me: "your-github-login",
+  // Accounts treated as bots even though GitHub reports them as users.
+  extraBots: [],
+  // Show by default; these rules only mark the noise done.
+  rules: [
+    {
+      name: "direct asks",
+      reason: ["mention", "team_mention", "manual", "security_alert", "approval_requested", "ci_activity"],
+      action: "keep",
+    },
+    // GitHub drops you from the requested reviewers once you review, so a team request is all that is left.
+    { name: "reviews I took part in", reason: ["review_requested"], participated: true, action: "keep" },
+    // Threads you commented on (reason "comment") stay visible after the merge.
+    {
+      name: "closed or merged",
+      reason: ["subscribed", "review_requested", "assign", "author", "state_change"],
+      state: "closed",
+      action: "done",
+    },
+    // Most assignments are your own PRs; keep them only while open.
+    { name: "assigned to me", reason: ["assign"], action: "keep" },
+    { name: "review requested from me", requested: "me", action: "keep" },
+    { name: "fork sync PRs", repo: ["my-org/fork"], title: "^sync/", action: "done" },
+    // Drafts get rebased constantly. Mentions, assignments and personal review requests are kept above;
+    // your own drafts are not in this reason list.
+    {
+      name: "drafts",
+      reason: ["subscribed", "review_requested", "comment", "state_change"],
+      draft: true,
+      action: "done",
+    },
+    { name: "noisy bot PRs", reason: ["subscribed"], author: ["noisy-bot[bot]"], action: "done" },
+    { name: "my team's reviews", reason: ["review_requested"], teamsAny: ["my-team"], action: "keep" },
+    { name: "other team reviews", reason: ["review_requested"], state: "open", action: "done" },
+  ],
+}
