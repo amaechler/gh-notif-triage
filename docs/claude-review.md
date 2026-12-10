@@ -55,6 +55,7 @@ Room for more AI features: the same seam serves an `llm` rule action (see README
     Review.gatherInput(since: lastReview, at most 7 days back)
         log decisions (real runs only, latest per URL, times decided)
       + GET /notifications?all=true&since=…  (paginated, read-only)
+      + GET the PR or issue of each done thread  (state, draft, requested reviewers)
       + config.json5
     Review.askClaude(system: review-prompt.md, input)
     ──► ~/Library/Application Support/gh-notif-triage/reviews/YYYY-MM-DD.md
@@ -67,7 +68,8 @@ Room for more AI features: the same seam serves an `llm` rule action (see README
 - **Signals per thread**:
   - Unread now.
   - `last_read_at` after the decision: opened.
-  - `updated_at` after the decision: new activity, so a done thread came back.
+  - `updated_at` after the decision: new activity, so a done thread came back. Alone this is not a wrong done: merged PRs get comments and come back too.
+  - For done PRs and issues, the state now and, for PRs, the requested reviewers (you as `me`, teams as `team x`). An open PR that requests `me` is the real wrong-done signal. One sequential GET per done thread, about a minute for a day.
   - Limitation: GitHub does not say whether a thread is in Done or only read. Both show `unread: false` (verified for 4 done threads from the state file).
 
 Prototype commands:

@@ -54,21 +54,32 @@ enum Review {
             if batch.count < 50 { break }
         }
 
+        let config = (try? String(contentsOf: ConfigLoader.path, encoding: .utf8)) ?? "(config unreadable)"
+        let me = (try? ConfigLoader.parse(Data(config.utf8)))?.me
         var out = "Window: \(iso.string(from: since)) to \(iso.string(from: Date())). Errors logged: \(errors).\n"
-        out += "Columns: decided-at | action [rule] | reason repo: title url | times decided | GitHub now\n\n"
+        out += "Columns: decided-at | action [rule] | reason repo: title url | times decided | GitHub now | subject now (done only)\n\n"
         for (d, count) in decisions {
-            let now: String
+            var now = "no update since window start"
             if let n = after[d.url] {
                 let read = n.last_read_at.map { $0 > iso.string(from: d.time) ? "read \($0)" : "not read since" } ?? "never read"
                 let activity = n.updated_at > iso.string(from: d.time) ? "new activity \(n.updated_at)" : "no new activity"
                 now = "\(n.unread == true ? "UNREAD in inbox" : "not unread"), \(read), \(activity)"
-            } else {
-                now = "no update since window start"
+                if d.done, ["PullRequest", "Issue"].contains(n.subject.type) {
+                    if let s = await Triage.fetchSubject(gh, n) {
+                        now += " | \(s.state ?? "?")\(s.draft == true ? " draft" : "")"
+                        if n.subject.type == "PullRequest" {
+                            let who = (s.requested_reviewers ?? []).map { $0.login == me ? "me" : $0.login }
+                                + (s.requested_teams ?? []).map { "team \($0.slug)" }
+                            now += ", requested: \(who.isEmpty ? "none" : who.joined(separator: ", "))"
+                        }
+                    } else {
+                        now += " | subject unavailable"
+                    }
+                }
             }
             out += "\(iso.string(from: d.time)) | \(d.done ? "DONE" : "keep") [\(d.rule)] | \(d.line) | \(count)x | \(now)\n"
         }
         if decisions.isEmpty { out += "(no real-run decisions in this window)\n" }
-        let config = (try? String(contentsOf: ConfigLoader.path, encoding: .utf8)) ?? "(config unreadable)"
         return out + "\n--- config.json5 ---\n" + config
     }
 
@@ -139,12 +150,15 @@ enum Review {
 
         Input: one line per thread decided in the window (latest decision, how many times it was decided, and its state on \
         GitHub now), then the full config. "read" after a decision means the user opened it; for kept threads "not unread" \
-        can also mean the user marked it done by hand. CI notifications share a repo-level URL.
+        can also mean the user marked it done by hand. CI notifications share a repo-level URL. For done PRs and \
+        issues a last column gives the state now and, for PRs, the requested reviewers: "me" is the user, "team x" a \
+        team, "none" once everyone has reviewed.
 
         Write at most 25 lines of Markdown, no preamble:
         1. **Summary**: counts done vs kept, by rule.
-        2. **Likely wrong "done"**: done threads that got new activity, were read after being done, or look like direct \
-        asks. Name each with its URL and why. Say "none" if none.
+        2. **Likely wrong "done"**: done threads that are open and request "me", were read after being done, or look like \
+        direct asks. New activity alone is not a sign: done threads come back on any activity and are done again, and \
+        closed threads get comments after the merge. Name each with its URL and why. Say "none" if none.
         3. **Noisy keeps**: kept threads the user never read, grouped by rule or repo.
         4. **Efficiency**: threads decided many times, errors, anything wasteful.
         5. **Rule suggestions**: at most 3 concrete config.json5 edits as JSON5 snippets, each with the rule it goes \
